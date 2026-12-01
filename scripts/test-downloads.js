@@ -43,8 +43,18 @@ async function runCase(name, fetchImpl, check) {
     const buttons = ['windows', 'macos', 'linux'].map(makeButton);
     const warnings = [];
     const store = {};
+    // The hidden "Intel Mac?" paragraph and the link inside it.
+    const intelAttrs = { hidden: '' };
+    const intelLink = { href: '#' };
+    const intel = {
+        link: intelLink,
+        hasAttribute: (k) => k in intelAttrs,
+        removeAttribute: (k) => { delete intelAttrs[k]; },
+        querySelector: (sel) => (sel === 'a' ? intelLink : null),
+    };
     const document = {
-        querySelectorAll: (sel) => (sel === '.btn-download-platform' ? buttons : []),
+        querySelectorAll: (sel) => (sel === '.btn-download-platform' ? buttons
+            : sel === '.download-intel-mac' ? [intel] : []),
         querySelector: () => null,
         getElementById: () => null,
     };
@@ -67,7 +77,7 @@ async function runCase(name, fetchImpl, check) {
     let ok = false;
     let detail = '';
     try {
-        check({ win: buttons[0], mac: buttons[1], lin: buttons[2], warnings, store });
+        check({ win: buttons[0], mac: buttons[1], lin: buttons[2], intel, warnings, store });
         ok = true;
     } catch (e) {
         detail = e.message;
@@ -92,6 +102,9 @@ function releaseResponse(names) {
 const WIN = 'Chronos-1.2.0.msi';
 const MAC = 'Chronos-1.2.0-arm64.dmg';
 const MACMAP = 'Chronos-1.2.0-arm64.dmg.blockmap';
+const MACX64 = 'Chronos-1.2.0-x64.dmg';
+const MACX64MAP = 'Chronos-1.2.0-x64.dmg.blockmap';
+const WINEXE = 'Chronos-1.2.0-x64.exe';
 const LIN = 'Chronos-1.2.0.AppImage';
 
 (async () => {
@@ -104,6 +117,29 @@ const LIN = 'Chronos-1.2.0.AppImage';
         assert(t.mac.getAttribute('aria-disabled') === null, 'macos must not be disabled');
         assert(t.mac.textContent === 'Download for macos', 'macos text changed: ' + t.mac.textContent);
         assert(t.warnings.length === 0, 'unexpected warnings: ' + t.warnings.join(' | '));
+        assert(t.intel.hasAttribute('hidden'), 'Intel link must stay hidden when the release has no Intel .dmg');
+        assert(t.intel.link.href === '#', 'Intel link href must be untouched: ' + t.intel.link.href);
+    }));
+
+    results.push(await runCase('Intel .dmg present: link revealed, main macOS button stays Apple Silicon',
+        releaseResponse([WIN, WINEXE, MACX64, MACX64MAP, MAC, MACMAP, LIN]), (t) => {
+            assert(t.mac.href === 'https://dl.example/' + MAC, 'macos href ' + t.mac.href);
+            assert(t.win.href === 'https://dl.example/' + WIN, 'windows href ' + t.win.href);
+            assert(!t.intel.hasAttribute('hidden'), 'Intel link must be revealed');
+            assert(t.intel.link.href === 'https://dl.example/' + MACX64, 'Intel href ' + t.intel.link.href);
+            assert(t.warnings.length === 0, 'unexpected warnings: ' + t.warnings.join(' | '));
+        }));
+
+    results.push(await runCase('Intel .dmg only (no Apple Silicon): macOS button disabled, Intel link still offered',
+        releaseResponse([WIN, MACX64, LIN]), (t) => {
+            assert(t.mac.getAttribute('aria-disabled') === 'true', 'macos must be disabled, never pointed at the Intel file');
+            assert(t.intel.link.href === 'https://dl.example/' + MACX64, 'Intel href ' + t.intel.link.href);
+        }));
+
+    results.push(await runCase('API 403: Intel link stays hidden', () => Promise.resolve({
+        ok: false, status: 403, json: () => Promise.resolve({ message: 'rate limit exceeded' }),
+    }), (t) => {
+        assert(t.intel.hasAttribute('hidden'), 'a failed lookup must not reveal the Intel link');
     }));
 
     results.push(await runCase('macOS asset missing (v1.2.0 situation)', releaseResponse([WIN, LIN]), (t) => {

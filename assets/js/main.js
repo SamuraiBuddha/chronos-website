@@ -87,12 +87,20 @@ var latestDownloadsPromise = (function () {
         .then(function (release) {
             var assets = release.assets || [];
             var urls = { windows: null, macos: null, linux: null };
+            // The Intel Mac installer is an EXTRA, not a platform: the main macOS
+            // button stays Apple Silicon (browsers cannot tell the two apart --
+            // Safari reports "Intel" on both), and a small link beside it offers
+            // this file. It is kept out of `urls` until after the missing-platform
+            // pass so a release without it never disables or redirects anything.
+            var macosIntel = null;
             assets.forEach(function (asset) {
                 var name = asset.name;
                 if (name.match(/\.msi$/)) {
                     urls.windows = asset.browser_download_url;
                 } else if (name.match(/arm64\.dmg$/) && !name.match(/blockmap$/)) {
                     urls.macos = asset.browser_download_url;
+                } else if (name.match(/x64\.dmg$/)) {
+                    macosIntel = asset.browser_download_url;
                 } else if (name.match(/\.AppImage$/)) {
                     urls.linux = asset.browser_download_url;
                 }
@@ -115,6 +123,9 @@ var latestDownloadsPromise = (function () {
             // All three missing means the release exists but has no usable assets
             // (still uploading, or the asset naming changed). That is not a
             // per-platform outage, so do not declare any platform unavailable.
+            if (macosIntel) {
+                urls.macosIntel = macosIntel;
+            }
             if (missing.length === 3) {
                 console.warn('[downloads] release ' + release.tag_name + ' matched no installer assets at all');
                 missing = [];
@@ -164,6 +175,23 @@ var downloadButtons = document.querySelectorAll('.btn-download-platform');
 if (downloadButtons.length > 0) {
     latestDownloadsPromise.then(function (result) {
         applyDownloads(downloadButtons, result);
+    });
+}
+
+// The "Intel Mac?" links ship hidden and are revealed only when the latest release
+// really carries an Intel .dmg. No fallback href: a link that opened the releases
+// page, or the Apple Silicon file, would hand an Intel owner the wrong thing.
+var intelMacLinks = document.querySelectorAll('.download-intel-mac');
+if (intelMacLinks.length > 0) {
+    latestDownloadsPromise.then(function (result) {
+        var url = result.urls.macosIntel;
+        if (!url) return;
+        intelMacLinks.forEach(function (wrap) {
+            var link = wrap.querySelector('a');
+            if (!link) return;
+            link.href = url;
+            wrap.removeAttribute('hidden');
+        });
     });
 }
 

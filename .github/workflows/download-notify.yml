@@ -45,11 +45,14 @@ jobs:
           # `.assets[]?` so an API error body (no .assets) yields empty, not a jq crash.
           WIN_URL=$(echo "$RELEASE" | jq -r '.assets[]? | select(.name | test("\\.msi$")) | .browser_download_url' | head -1)
           MAC_URL=$(echo "$RELEASE" | jq -r '.assets[]? | select(.name | test("arm64\\.dmg$")) | .browser_download_url' | head -1)
+          # Optional: only releases built after the Intel job was added carry it.
+          MAC_INTEL_URL=$(echo "$RELEASE" | jq -r '.assets[]? | select(.name | test("x64\\.dmg$")) | .browser_download_url' | head -1)
           LINUX_URL=$(echo "$RELEASE" | jq -r '.assets[]? | select(.name | test("\\.AppImage$")) | .browser_download_url' | head -1)
 
           echo "Resolved $VERSION:"
           echo "  windows: ${WIN_URL:-<EMPTY>}"
           echo "  macos  : ${MAC_URL:-<EMPTY>}"
+          echo "  macos (Intel, optional): ${MAC_INTEL_URL:-<none in this release>}"
           echo "  linux  : ${LINUX_URL:-<EMPTY>}"
 
           # A platform that is missing from the release is announced as such in the
@@ -75,6 +78,7 @@ jobs:
             echo '<div style="margin: 2rem 0;">'
             [ -n "$WIN_URL" ]   && button "$WIN_URL" 'Download for Windows (.msi)'
             [ -n "$MAC_URL" ]   && button "$MAC_URL" 'Download for macOS (.dmg)'
+            [ -n "$MAC_INTEL_URL" ] && printf '<p style="margin:-0.25rem 0 0.75rem; text-align:center; font-size:0.875rem; color:#6b7280;">The macOS button is for Apple Silicon (M1 and later). <a href="%s">Intel Mac? Download the Intel build</a></p>\n' "$MAC_INTEL_URL"
             [ -n "$LINUX_URL" ] && button "$LINUX_URL" 'Download for Linux (.AppImage)'
             echo '</div>'
             [ -z "$WIN_URL" ]   && echo '<p style="color:#b45309;"><strong>The Windows build is temporarily unavailable for this release.</strong> It will be added as soon as it is rebuilt.</p>'
