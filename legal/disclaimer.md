@@ -68,7 +68,7 @@ use is governed by their own terms and policies.
 
 ## 7. Data Loss
 
-Although Chronos stores Time Data locally with encryption, **no software is immune to data loss,
+Although Chronos stores Time Data locally on your device, **no software is immune to data loss,
 corruption, or breach.** You are responsible for maintaining your own backups. To the maximum
 extent permitted by law, Provider is not liable for any loss of, or inability to access, Time
 Data or other content.
