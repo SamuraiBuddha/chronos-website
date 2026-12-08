@@ -192,6 +192,7 @@ const FOOTER = `    <footer class="footer">
                 <div class="footer-section">
                     <h4>Support</h4>
                     <ul>
+                        <li><a href="support.html">Help &amp; Support</a></li>
                         <li><a href="mailto:support@chronos-timekeeping.com">Contact Support</a></li>
                         <li><a href="mailto:sales@chronos-timekeeping.com">Sales Inquiries</a></li>
                     </ul>
@@ -265,7 +266,7 @@ ${NAV}
 ${bodyHtml}
     </main>
 ${FOOTER}
-    <script src="assets/js/main.js?v=3"></script>
+    <script src="assets/js/main.js?v=4"></script>
 </body>
 </html>
 `;
