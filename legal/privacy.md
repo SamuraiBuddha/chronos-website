@@ -16,7 +16,7 @@ EULA.
 
 Chronos is designed to keep your activity data **on your own device.** Time Data -- including
 file-path metadata, window/process information, project classifications, timestamps, and
-durations -- is stored locally in an encrypted database (AES-256-GCM) on your machine. **We do
+durations -- is stored locally in a database on your machine. **We do
 not collect the contents of your files;** Chronos records metadata (such as file paths and
 durations) used to classify time, not document contents.
 
@@ -84,8 +84,9 @@ deleted when you delete it or uninstall the Software (subject to your own backup
 
 ## 8. Security
 
-We use technical and organizational measures appropriate to the risk, including encryption of
-local Time Data (AES-256-GCM). **However, no method of transmission or storage is completely
+We use technical and organizational measures appropriate to the risk, and Time Data is kept on
+your device. Chronos does not encrypt it; you can protect it with your operating system's disk
+encryption. **However, no method of transmission or storage is completely
 secure,** and we cannot guarantee absolute security. You are responsible for safeguarding your
 device, credentials, and backups.
 
