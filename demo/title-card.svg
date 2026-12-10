@@ -46,11 +46,6 @@
     Automatic Time Tracking with 95%+ Accuracy
   </text>
 
-  <!-- Patent notice -->
-  <text x="960" y="740" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#6366f1" text-anchor="middle">
-    Patent Pending - U.S. Provisional Application No. 63/968,309
-  </text>
-
   <!-- Bottom accent -->
   <rect x="0" y="1076" width="1920" height="4" fill="url(#accent)"/>
 </svg>

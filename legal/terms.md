@@ -76,10 +76,6 @@ for the scope stated in your Order). All rights not expressly granted are reserv
 Provider. The Software is **licensed, not sold.** Provider and its licensors retain all
 right, title, and interest in and to the Software and Service.
 
-> **Note:** Aspects of the Software (including handle-enumeration file detection) are the
-> subject of one or more pending patent applications. No license to any patent, except the
-> limited right to use the Software as delivered, is granted.
-
 ## 5. License Restrictions
 
 You will not, and will not permit any third party to:
