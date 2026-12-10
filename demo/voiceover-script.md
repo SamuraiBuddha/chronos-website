@@ -19,7 +19,7 @@ Pacing: ~130 words per minute (natural, confident, not rushed)
 
 ## [0:17 - 0:37] Handle Enumeration
 
-"Chronos can. Using patent pending handle enumeration, Chronos reads the operating system's own file handles to identify exactly which project folder a file belongs to. No guessing. No manual entry. Watch. I open a construction coordination document from a completely different project, and Chronos detects it instantly. A third file, a third project, all identified automatically in real time."
+"Chronos can. Using handle enumeration, Chronos reads the operating system's own file handles to identify exactly which project folder a file belongs to. No guessing. No manual entry. Watch. I open a construction coordination document from a completely different project, and Chronos detects it instantly. A third file, a third project, all identified automatically in real time."
 
 ---
 
@@ -50,7 +50,6 @@ Pacing: ~130 words per minute (natural, confident, not rushed)
 ## TTS-Friendly Changes Made
 
 - "filename" -> "file name" (two words)
-- "patent-pending" -> "patent pending" (no hyphen)
 - "Built-in" -> "Built in"
 - "screenshots" -> "screen shots"
 - "CSV" -> "C S V" (spell out)
@@ -65,7 +64,7 @@ Every billable professional loses hours each week to inaccurate time tracking. C
 
 Here's the problem. You open a document. A contract, a set of drawings, a financial report. Your viewer shows you a file name. But which project does it belong to? Which client are you billing? Traditional time trackers can't answer that. They rely on you to remember, and you won't.
 
-Chronos can. Using patent pending handle enumeration, Chronos reads the operating system's own file handles to identify exactly which project folder a file belongs to. No guessing. No manual entry. Watch. I open a construction coordination document from a completely different project, and Chronos detects it instantly. A third file, a third project, all identified automatically in real time.
+Chronos can. Using handle enumeration, Chronos reads the operating system's own file handles to identify exactly which project folder a file belongs to. No guessing. No manual entry. Watch. I open a construction coordination document from a completely different project, and Chronos detects it instantly. A third file, a third project, all identified automatically in real time.
 
 And when you step away? Chronos notices. Built in idle detection pauses your timer automatically, so you're never billing a client for time you spent grabbing coffee. When you come back, tracking picks back up. No action required.
 
