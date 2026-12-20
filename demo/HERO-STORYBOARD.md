@@ -1,5 +1,10 @@
 # Hero Demo Storyboard -- 30 seconds, no voiceover
 
+> **Status (2026-12-20):** not produced. The `#hero-demo` slot in `index.html` now holds the 41.5 s
+> narrated Microsoft Store demo (`assets/demo/store-demo.webm` / `.mp4` / `-poster.jpg`, played with
+> controls and sound). If this silent loop is made later, it replaces that `<video>`; the paths below
+> are this plan's names, not files that exist.
+
 The existing 1:30 voiceover demo (`voiceover-script.md`) is the "explainer" version. This is the condensed **hero version**: 30 seconds, silent (autoplay-muted-loop in the browser), and visual-only. No narration needed because the viewer is already reading the hero copy.
 
 The goal: in 30 seconds, drive home the one "wow" moment a viewer will not forget -- **three files, three projects, zero clicks, classified live**.
@@ -23,7 +28,7 @@ Drop the produced files into `assets/demo/`:
 - `assets/demo/hero-demo-poster.png`
 - `assets/demo/hero-demo.gif` (optional)
 
-The `<video>` element in `index.html` will pick them up automatically (it already references these paths).
+Then point the `<video>` element in `index.html` at them (it currently references the Store demo files).
 
 ## Storyboard (sub-second precision)
 

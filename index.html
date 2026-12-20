@@ -204,16 +204,11 @@
         </div>
     </section>
 
-    <!-- Hero Demo (30-second loop)
-         Placeholder slot for the condensed product demo. When the demo asset
-         is recorded per demo/HERO-STORYBOARD.md, drop the files into
-         assets/demo/ as:
-           hero-demo.mp4    -- ~30s, ~720p, ~2 MB, H.264 baseline
-           hero-demo.webm   -- same content, VP9 (smaller file, better quality)
-           hero-demo.gif    -- fallback for crawlers / RSS / unfurls (optional)
-           hero-demo-poster.png  -- first-frame poster (shown while loading)
-         Until then the slot shows title-card.png as a plain image (see the
-         restore note inside the frame below). -->
+    <!-- Hero Demo: the 41.5 s Microsoft Store demo (Store build, demo projects only), narrated with a
+         music bed, so it plays with controls and sound rather than as a muted autoplay loop.
+         Files in assets/demo/: store-demo.webm (VP9 + Opus), store-demo.mp4 (H.264 + AAC, fallback),
+         store-demo-poster.jpg (frame at 10.5 s). All 1280x720. Source edit lives with advert-claw
+         (chronos-social/cut5). -->
     <section id="hero-demo" class="hero-demo">
         <style>
             .hero-demo { padding: 1rem 1rem 3rem; background: linear-gradient(180deg, transparent 0%, #f9fafb 100%); }
@@ -223,17 +218,14 @@
         </style>
         <div class="container">
             <div class="hero-demo-frame">
-                <!-- To restore the video: record the demo, add assets/demo/hero-demo.mp4 and
-                     hero-demo.webm, then replace the <img> below with:
-                       <video autoplay muted loop playsinline preload="metadata"
-                              poster="demo/title-card.png" aria-label="30-second product demo loop">
-                         <source src="assets/demo/hero-demo.webm" type="video/webm">
-                         <source src="assets/demo/hero-demo.mp4" type="video/mp4">
-                       </video>
-                     and change the caption below back to describe the video. -->
-                <img src="demo/title-card.png" alt="Chronos Timekeeping demo (loading)">
+                <video controls playsinline preload="metadata" poster="assets/demo/store-demo-poster.jpg"
+                       aria-label="41-second demo of Chronos Timekeeping, the Microsoft Store build, with narration">
+                    <source src="assets/demo/store-demo.webm" type="video/webm">
+                    <source src="assets/demo/store-demo.mp4" type="video/mp4">
+                    <img src="demo/title-card.png" alt="Chronos Timekeeping demo">
+                </video>
             </div>
-            <p class="hero-demo-caption">Three files, three projects, zero clicks: handle enumeration classifies each one automatically.</p>
+            <p class="hero-demo-caption">41 seconds with the Microsoft Store build: press Start once, open your project files, and Chronos follows you from project to project.</p>
         </div>
     </section>
 
