@@ -362,3 +362,61 @@ document.querySelectorAll('[data-stripe]').forEach(function (el) {
         });
     });
 })();
+
+// --- Site analytics (Umami Cloud: cookieless, no personal data) -------------
+// Counts page views plus the few actions that tell us whether a post or an ad worked:
+// store-click (Microsoft Store / Mac App Store button), download (installer button, by
+// platform), checkout-click (Stripe), demo-play (a <video> starting). Off until
+// UMAMI_WEBSITE_ID is set; data-domains keeps local previews out of the numbers.
+(function () {
+    var UMAMI_WEBSITE_ID = ''; // from the Umami Cloud dashboard: Settings > Websites > Edit
+    var SITE_DOMAINS = 'chronos-timekeeping.com,www.chronos-timekeeping.com';
+
+    if (!UMAMI_WEBSITE_ID) {
+        console.info('[analytics] off: no Umami website id set in assets/js/main.js');
+        return;
+    }
+    var s = document.createElement('script');
+    s.defer = true;
+    s.src = 'https://cloud.umami.is/script.js';
+    s.setAttribute('data-website-id', UMAMI_WEBSITE_ID);
+    s.setAttribute('data-domains', SITE_DOMAINS);
+    s.onerror = function () {
+        // Blocked by an ad blocker or the service is down: the site works, only the count is lost.
+        console.warn('[analytics] Umami script failed to load; this visit is not counted');
+    };
+    document.head.appendChild(s);
+
+    function track(name, data) {
+        if (window.umami && typeof window.umami.track === 'function') {
+            window.umami.track(name, data);
+        } else {
+            console.debug('[analytics] ' + name + ' not sent: tracker not loaded yet (or blocked)');
+        }
+    }
+
+    function page() { return location.pathname.replace(/\/$/, '/index.html'); }
+
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a') : null;
+        if (!a) return;
+        var href = a.getAttribute('href') || '';
+        if (/apps\.microsoft\.com|apps\.apple\.com/.test(href)) {
+            track('store-click', { store: /apple/.test(href) ? 'mac' : 'microsoft', page: page() });
+        } else if (a.classList.contains('btn-download-platform') || a.classList.contains('download-intel-mac')) {
+            track('download', { platform: a.getAttribute('data-platform') || 'macos-intel', page: page() });
+        } else if (/buy\.stripe\.com/.test(href)) {
+            track('checkout-click', { plan: a.getAttribute('data-stripe') || 'unknown', page: page() });
+        }
+    }, true);
+
+    document.querySelectorAll('video').forEach(function (v) {
+        var sent = false;
+        v.addEventListener('play', function () {
+            if (sent) return; // one per page view, not one per pause/resume
+            sent = true;
+            var src = v.currentSrc || '';
+            track('demo-play', { video: src.split('/').pop() || 'unknown', page: page() });
+        });
+    });
+})();

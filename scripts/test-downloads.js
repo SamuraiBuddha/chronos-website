@@ -88,6 +88,7 @@ async function runCase(name, fetchImpl, check, src = SRC) {
         removeAttribute: (k) => { delete intelAttrs[k]; },
         querySelector: (sel) => (sel === 'a' ? intelLink : null),
     };
+    const infos = [];
     const document = {
         querySelectorAll: (sel) => (sel === '.btn-download-platform' ? buttons
             : sel === '.download-intel-mac' ? [intel]
@@ -104,7 +105,11 @@ async function runCase(name, fetchImpl, check, src = SRC) {
             setItem: (k, v) => { store[k] = String(v); },
         },
         fetch: fetchImpl,
-        console: { warn: (m) => warnings.push(String(m)), log() {}, error() {} },
+        console: {
+            warn: (m) => warnings.push(String(m)),
+            info: (m) => infos.push(String(m)),
+            log() {}, error() {}, debug() {},
+        },
         location: { pathname: '/' },
         Date, JSON, Promise, Object, Array, Error, String, setTimeout,
     };
@@ -115,7 +120,7 @@ async function runCase(name, fetchImpl, check, src = SRC) {
     let ok = false;
     let detail = '';
     try {
-        check({ win: buttons[0], mac: buttons[1], lin: buttons[2], intel, mobile, warnings, store, links: ctx.STORE_LINKS });
+        check({ win: buttons[0], mac: buttons[1], lin: buttons[2], intel, mobile, warnings, infos, store, links: ctx.STORE_LINKS });
         ok = true;
     } catch (e) {
         detail = e.message;
@@ -157,6 +162,10 @@ const LIN = 'Chronos-1.2.0.AppImage';
         assert(t.warnings.length === 0, 'unexpected warnings: ' + t.warnings.join(' | '));
         assert(t.intel.hasAttribute('hidden'), 'Intel link must stay hidden when the release has no Intel .dmg');
         assert(t.intel.link.href === '#', 'Intel link href must be untouched: ' + t.intel.link.href);
+    }));
+
+    results.push(await runCase('analytics off says so when no website id is set', releaseResponse([WIN, MAC, MACMAP, LIN]), (t) => {
+        assert(t.infos.some((m) => /\[analytics\] off/.test(m)), 'expected the analytics-off line, got: ' + t.infos.join(' | '));
     }));
 
     results.push(await runCase('Intel .dmg present: link revealed, main macOS button stays Apple Silicon',
