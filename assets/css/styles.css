@@ -447,6 +447,47 @@ body {
     cursor: not-allowed;
 }
 
+/* "Chronos on your phone": QR codes, shown by main.js once a phone store link is live. */
+.mobile-stores {
+    margin-top: 1.25rem;
+    text-align: center;
+}
+
+.mobile-stores-title {
+    margin: 0 0 0.6rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.mobile-stores-codes {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.mobile-store {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text-dark);
+    text-decoration: none;
+    font-size: 0.8rem;
+}
+
+.mobile-store img {
+    background: var(--white);
+    padding: 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+}
+
+.mobile-store[hidden],
+.mobile-stores[hidden] {
+    display: none;
+}
+
 .pricing-card.trial h3 {
     color: var(--text-dark);
 }

@@ -8,6 +8,41 @@ const vm = require('vm');
 
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'main.js'), 'utf8');
 const RELEASES_PAGE = 'https://github.com/SamuraiBuddha/chronos-releases/releases/latest';
+const MS_STORE = 'https://apps.microsoft.com/detail/9PK7F07904NP';
+const ROOT = path.join(__dirname, '..');
+
+// main.js with one store link set, for the cases that a link not yet live would take.
+function withStoreLink(store, url) {
+    const entry = new RegExp('^    ' + store + ": '[^']*',", 'm');
+    if (!entry.test(SRC)) throw new Error('STORE_LINKS.' + store + ' entry not found in main.js');
+    return SRC.replace(entry, '    ' + store + ": '" + url + "',");
+}
+
+// The "Chronos on your phone" block: two links, both hidden, no images yet.
+function makeMobileBlock() {
+    const blockAttrs = { hidden: '' };
+    const links = ['ios', 'android'].map((store) => {
+        const attrs = { hidden: '', 'data-store': store, 'data-qr': 'assets/img/qr-' + store + '.svg' };
+        const children = [];
+        return {
+            attrs, children,
+            getAttribute: (k) => (k in attrs ? attrs[k] : null),
+            setAttribute: (k, v) => { attrs[k] = String(v); },
+            removeAttribute: (k) => { delete attrs[k]; },
+            hasAttribute: (k) => k in attrs,
+            insertBefore: (el) => children.unshift(el),
+            get firstChild() { return children[0] || null; },
+            set href(v) { attrs.href = v; },
+            get href() { return attrs.href; },
+        };
+    });
+    return {
+        links,
+        hasAttribute: (k) => k in blockAttrs,
+        removeAttribute: (k) => { delete blockAttrs[k]; },
+        querySelectorAll: (sel) => (sel === '.mobile-store' ? links : []),
+    };
+}
 
 function makeButton(platform) {
     const attrs = { href: RELEASES_PAGE, 'data-platform': platform };
@@ -39,8 +74,9 @@ function makeButton(platform) {
     return btn;
 }
 
-async function runCase(name, fetchImpl, check) {
+async function runCase(name, fetchImpl, check, src = SRC) {
     const buttons = ['windows', 'macos', 'linux'].map(makeButton);
+    const mobile = makeMobileBlock();
     const warnings = [];
     const store = {};
     // The hidden "Intel Mac?" paragraph and the link inside it.
@@ -54,9 +90,11 @@ async function runCase(name, fetchImpl, check) {
     };
     const document = {
         querySelectorAll: (sel) => (sel === '.btn-download-platform' ? buttons
-            : sel === '.download-intel-mac' ? [intel] : []),
+            : sel === '.download-intel-mac' ? [intel]
+            : sel === '.mobile-stores' ? [mobile] : []),
         querySelector: () => null,
         getElementById: () => null,
+        createElement: (tag) => ({ tag }),
     };
     const ctx = {
         document,
@@ -71,13 +109,13 @@ async function runCase(name, fetchImpl, check) {
         Date, JSON, Promise, Object, Array, Error, String, setTimeout,
     };
     vm.createContext(ctx);
-    vm.runInContext(SRC, ctx, { filename: 'main.js' });
+    vm.runInContext(src, ctx, { filename: 'main.js' });
     // Let the fetch chain and the wiring .then settle.
     for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
     let ok = false;
     let detail = '';
     try {
-        check({ win: buttons[0], mac: buttons[1], lin: buttons[2], intel, warnings, store });
+        check({ win: buttons[0], mac: buttons[1], lin: buttons[2], intel, mobile, warnings, store, links: ctx.STORE_LINKS });
         ok = true;
     } catch (e) {
         detail = e.message;
@@ -111,7 +149,7 @@ const LIN = 'Chronos-1.2.0.AppImage';
     const results = [];
 
     results.push(await runCase('all three assets present', releaseResponse([WIN, MAC, MACMAP, LIN]), (t) => {
-        assert(t.win.href === 'https://dl.example/' + WIN, 'windows href ' + t.win.href);
+        assert(t.win.href === MS_STORE, 'windows must go to the Microsoft Store: ' + t.win.href);
         assert(t.mac.href === 'https://dl.example/' + MAC, 'macos href ' + t.mac.href);
         assert(t.lin.href === 'https://dl.example/' + LIN, 'linux href ' + t.lin.href);
         assert(t.mac.getAttribute('aria-disabled') === null, 'macos must not be disabled');
@@ -124,7 +162,7 @@ const LIN = 'Chronos-1.2.0.AppImage';
     results.push(await runCase('Intel .dmg present: link revealed, main macOS button stays Apple Silicon',
         releaseResponse([WIN, WINEXE, MACX64, MACX64MAP, MAC, MACMAP, LIN]), (t) => {
             assert(t.mac.href === 'https://dl.example/' + MAC, 'macos href ' + t.mac.href);
-            assert(t.win.href === 'https://dl.example/' + WIN, 'windows href ' + t.win.href);
+            assert(t.win.href === MS_STORE, 'windows must go to the Microsoft Store: ' + t.win.href);
             assert(!t.intel.hasAttribute('hidden'), 'Intel link must be revealed');
             assert(t.intel.link.href === 'https://dl.example/' + MACX64, 'Intel href ' + t.intel.link.href);
             assert(t.warnings.length === 0, 'unexpected warnings: ' + t.warnings.join(' | '));
@@ -143,7 +181,7 @@ const LIN = 'Chronos-1.2.0.AppImage';
     }));
 
     results.push(await runCase('macOS asset missing (v1.2.0 situation)', releaseResponse([WIN, LIN]), (t) => {
-        assert(t.win.href === 'https://dl.example/' + WIN, 'windows must still point at its file: ' + t.win.href);
+        assert(t.win.href === MS_STORE, 'windows must go to the Microsoft Store: ' + t.win.href);
         assert(t.lin.href === 'https://dl.example/' + LIN, 'linux must still point at its file: ' + t.lin.href);
         assert(!t.mac.hasAttribute('href'), 'macos must have no href (no navigation)');
         assert(t.mac.getAttribute('aria-disabled') === 'true', 'macos must be aria-disabled');
@@ -158,7 +196,8 @@ const LIN = 'Chronos-1.2.0.AppImage';
     results.push(await runCase('API 403 (rate limited)', () => Promise.resolve({
         ok: false, status: 403, json: () => Promise.resolve({ message: 'rate limit exceeded' }),
     }), (t) => {
-        [t.win, t.mac, t.lin].forEach((b) => {
+        assert(t.win.href === MS_STORE, 'windows must go to the Microsoft Store: ' + t.win.href);
+        [t.mac, t.lin].forEach((b) => {
             assert(b.href === RELEASES_PAGE, 'button must fall back to releases page: ' + b.href);
             assert(b.getAttribute('aria-disabled') === null, 'a failed lookup must not disable ' + b.getAttribute('data-platform'));
         });
@@ -167,7 +206,8 @@ const LIN = 'Chronos-1.2.0.AppImage';
     }));
 
     results.push(await runCase('release with zero matching assets (still uploading)', releaseResponse([]), (t) => {
-        [t.win, t.mac, t.lin].forEach((b) => {
+        assert(t.win.href === MS_STORE, 'windows must go to the Microsoft Store: ' + t.win.href);
+        [t.mac, t.lin].forEach((b) => {
             assert(b.getAttribute('aria-disabled') === null, 'must not disable ' + b.getAttribute('data-platform'));
             assert(b.href === RELEASES_PAGE, 'must open releases page');
         });
@@ -177,6 +217,53 @@ const LIN = 'Chronos-1.2.0.AppImage';
         const cache = JSON.parse(t.store.chronos_downloads_cache_v2);
         assert(Array.isArray(cache.missing) && cache.missing.join() === 'macos', 'cache missing=' + JSON.stringify(cache.missing));
     }));
+
+    results.push(await runCase('Windows store button: text, no Windows warning even with no Windows asset',
+        releaseResponse([MAC, MACMAP, LIN]), (t) => {
+            assert(t.win.textContent === 'Get it from the Microsoft Store', 'windows text: ' + t.win.textContent);
+            assert(t.win.getAttribute('aria-disabled') === null, 'the store button must never be disabled');
+            assert(!t.warnings.some((w) => /no windows asset/.test(w)), 'no Windows-asset warning: ' + t.warnings.join(' | '));
+        }));
+
+    results.push(await runCase('phone codes stay hidden while their links are empty',
+        releaseResponse([WIN, MAC, MACMAP, LIN]), (t) => {
+            assert(t.mobile.hasAttribute('hidden'), 'the phone block must stay hidden');
+            t.mobile.links.forEach((l) => {
+                assert(l.hasAttribute('hidden'), l.getAttribute('data-store') + ' must stay hidden');
+                assert(l.children.length === 0, l.getAttribute('data-store') + ' must have no QR image');
+            });
+        }));
+
+    results.push(await runCase('Mac App Store link set: macOS goes to the store, no Intel link',
+        releaseResponse([WIN, MACX64, MACX64MAP, MAC, MACMAP, LIN]), (t) => {
+            assert(t.mac.href === 'https://apps.apple.com/app/id1', 'macos href ' + t.mac.href);
+            assert(t.mac.textContent === 'Get it on the Mac App Store', 'macos text ' + t.mac.textContent);
+            assert(t.intel.hasAttribute('hidden'), 'Intel link must stay hidden: the Mac App Store serves Intel Macs');
+            assert(t.lin.href === 'https://dl.example/' + LIN, 'linux stays a download: ' + t.lin.href);
+        }, withStoreLink('macos', 'https://apps.apple.com/app/id1')));
+
+    results.push(await runCase('iPhone link set: its code appears, Android stays hidden',
+        releaseResponse([WIN, MAC, MACMAP, LIN]), (t) => {
+            const [ios, android] = t.mobile.links;
+            assert(!t.mobile.hasAttribute('hidden'), 'the phone block must be shown');
+            assert(!ios.hasAttribute('hidden') && ios.href === 'https://apps.apple.com/app/id2', 'ios link ' + ios.href);
+            assert(ios.children[0] && ios.children[0].src === 'assets/img/qr-ios.svg', 'ios QR image missing');
+            assert(android.hasAttribute('hidden') && android.children.length === 0, 'android must stay hidden');
+        }, withStoreLink('ios', 'https://apps.apple.com/app/id2')));
+
+    // A live phone link needs a QR code that encodes exactly that link. The generator
+    // writes the encoded URL into the SVG as a comment; a stale code fails here.
+    results.push(await runCase('every live phone link has a QR code for that exact link',
+        releaseResponse([WIN, MAC, MACMAP, LIN]), (t) => {
+            ['ios', 'android'].forEach((store) => {
+                const url = t.links[store];
+                if (!url) return;
+                const file = path.join(ROOT, 'assets', 'img', 'qr-' + store + '.svg');
+                assert(fs.existsSync(file), store + ' link is set but ' + file + ' does not exist');
+                const svg = fs.readFileSync(file, 'utf8');
+                assert(svg.includes('<!-- encodes: ' + url + ' -->'), store + ' QR code does not encode ' + url);
+            });
+        }));
 
     const failed = results.filter((r) => !r).length;
     console.log(failed ? '\n' + failed + ' of ' + results.length + ' FAILED' : '\nall ' + results.length + ' passed');

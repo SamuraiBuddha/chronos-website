@@ -157,12 +157,37 @@ function markUnavailable(btn, platform) {
     btn.addEventListener('click', function (e) { e.preventDefault(); });
 }
 
+// Store pages. A platform with a store link here is sent to its store instead of a
+// download: the store installs it, updates it, and (Mac, phones) bills for it. Linux
+// stays a download, billed through the Stripe links below. Set a link only when the
+// listing is LIVE; an empty link keeps the download (desktop) or hides the code (phone).
+// A phone link also needs its QR code: python scripts/make-store-qr.py <store> <url>.
+var STORE_LINKS = {
+    windows: 'https://apps.microsoft.com/detail/9PK7F07904NP', // live 2026-12-18
+    macos: '',   // Mac App Store: in review
+    ios: '',     // App Store, iPhone app (app id 6849570325): not submitted
+    android: ''  // Google Play: not submitted
+};
+var STORE_TEXT = {
+    windows: 'Get it from the Microsoft Store',
+    macos: 'Get it on the Mac App Store'
+};
+
+function applyStoreLink(btn, platform) {
+    btn.href = STORE_LINKS[platform];
+    btn.setAttribute('rel', 'noopener');
+    btn.textContent = STORE_TEXT[platform];
+}
+
 // Wire up trial download buttons to latest release URLs
 function applyDownloads(buttons, result) {
     buttons.forEach(function (btn) {
         var platform = btn.getAttribute('data-platform');
         if (!platform) return;
-        if (result.missing.indexOf(platform) !== -1) {
+        if (STORE_LINKS[platform]) {
+            // A store build is never "missing" from a GitHub release.
+            applyStoreLink(btn, platform);
+        } else if (result.missing.indexOf(platform) !== -1) {
             console.warn('[downloads] no ' + platform + ' asset in the latest release -- button disabled');
             markUnavailable(btn, platform);
         } else if (result.urls[platform]) {
@@ -185,7 +210,8 @@ var intelMacLinks = document.querySelectorAll('.download-intel-mac');
 if (intelMacLinks.length > 0) {
     latestDownloadsPromise.then(function (result) {
         var url = result.urls.macosIntel;
-        if (!url) return;
+        // The Mac App Store serves both kinds of Mac; there is no separate Intel build.
+        if (!url || STORE_LINKS.macos) return;
         intelMacLinks.forEach(function (wrap) {
             var link = wrap.querySelector('a');
             if (!link) return;
@@ -194,6 +220,28 @@ if (intelMacLinks.length > 0) {
         });
     });
 }
+
+// Phone app QR codes. Each code appears only when its store link is set; the block
+// around them appears only when at least one does.
+document.querySelectorAll('.mobile-stores').forEach(function (block) {
+    var shown = 0;
+    block.querySelectorAll('.mobile-store').forEach(function (link) {
+        var store = link.getAttribute('data-store');
+        var url = STORE_LINKS[store];
+        if (!url) return;
+        var img = document.createElement('img');
+        img.src = link.getAttribute('data-qr');
+        img.width = 120;
+        img.height = 120;
+        img.alt = 'QR code: Chronos on ' + (store === 'ios' ? 'the App Store' : 'Google Play');
+        link.insertBefore(img, link.firstChild);
+        link.href = url;
+        link.setAttribute('rel', 'noopener');
+        link.removeAttribute('hidden');
+        shown++;
+    });
+    if (shown > 0) block.removeAttribute('hidden');
+});
 
 // Add active state to navigation on scroll
 const sections = document.querySelectorAll('section[id]');
