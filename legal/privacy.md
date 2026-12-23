@@ -1,7 +1,7 @@
 # Chronos Timekeeping -- Privacy Policy
 
 **Effective Date:** June 13, 2026
-**Last Updated:** June 13, 2026
+**Last Updated:** December 22, 2026
 
 This Privacy Policy explains how **Jordan P. Ehrig, Sr.**, sole proprietor doing business as
 **Chronos Timekeeping** ("we," "us," "our"), collects, uses, and shares information in
@@ -129,7 +129,47 @@ We may update this Policy from time to time. Material changes will be indicated 
 "Last Updated" date and, where required, additional notice. Your continued use after changes
 take effect constitutes acceptance.
 
-## 14. Contact
+## 14. Chronos Field Service (iPhone and Android App)
+
+This section applies to the **Chronos Field Service** mobile app. Where it differs from the rest
+of this Policy, this section controls for the app.
+
+**What stays on your phone.** Your jobs, client names, site addresses, time entries, site visits,
+mileage, photos you attach and speech transcripts are stored in the app on your phone. There is
+no account, and we run no server that receives this data. The app contains no advertising,
+analytics or crash-reporting service. We cannot see your data.
+
+**Location.** With your permission, the app uses your location while it is open to sort jobs by
+distance, to notice when you are at a job site, to measure drives, and to
+log where you worked while a job timer is running. If you turn on "Detect
+arrivals while the app is closed", the app also uses your location **in the background, even when
+the app is closed or not in use**, to record when you arrive at and leave your job sites and to
+notify you. You can turn this off at any time in your phone's settings.
+
+**Addresses.** To place a job on the map, the address you type is looked up by your phone's own
+location service, which is provided by Apple or Google and may send the address to them.
+
+**Microphone and speech.** The microphone is used only after you tap Listen during a running job.
+Speech is turned into text on your phone when your phone supports that. Otherwise the phone's
+speech service, provided by Apple or Google, may process the audio on its servers. We do not
+receive the audio. The app keeps the text on your phone, not the recording.
+
+**Photos.** When you add photos to a visit or a time entry, you choose them in your phone's photo
+picker, and the app keeps a copy of only the photos you choose. On iPhone you may also allow
+access to your photo library so that the app can find photos taken at a job site by their time
+and place; those photos are not copied. Photos are not sent to us.
+
+**Subscriptions.** Chronos Pro is bought through the Apple App Store or Google Play, which process
+your payment under their own privacy policies. We do not receive your payment details. Stripe is
+not used for purchases in the app.
+
+**Backups.** If you use your phone's backup feature, Apple or Google may include the app's data in
+your backup.
+
+**Deleting your data.** Uninstalling the app deletes the data it stored on your phone. Copies in
+your phone's backups are controlled by your backup settings.
+
+## 15. Contact
 
 Privacy questions or requests: **legal@chronos-timekeeping.com** &middot;
 **https://chronos-timekeeping.com**
