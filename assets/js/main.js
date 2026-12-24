@@ -247,11 +247,10 @@ document.querySelectorAll('.mobile-stores').forEach(function (block) {
 const sections = document.querySelectorAll('section[id]');
 const navLinks = document.querySelectorAll('.nav-menu a[href^="#"]');
 
-window.addEventListener('scroll', () => {
+function markActiveSection() {
     let current = '';
     sections.forEach(section => {
         const sectionTop = section.offsetTop;
-        const sectionHeight = section.clientHeight;
         if (window.pageYOffset >= sectionTop - 200) {
             current = section.getAttribute('id');
         }
@@ -263,7 +262,18 @@ window.addEventListener('scroll', () => {
             link.classList.add('active');
         }
     });
-});
+}
+
+// Scroll events can arrive several times per frame; measure layout once per frame.
+let scrollFramePending = false;
+window.addEventListener('scroll', () => {
+    if (scrollFramePending) return;
+    scrollFramePending = true;
+    window.requestAnimationFrame(() => {
+        scrollFramePending = false;
+        markActiveSection();
+    });
+}, { passive: true });
 
 // --- Stripe subscription Payment Links -------------------------------------
 // Paste the live Payment Link URLs created in the Stripe dashboard here.
