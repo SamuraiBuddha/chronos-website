@@ -111,11 +111,32 @@ def check_deleted():
     report('deleted files', len(paths))
 
 
+def check_published():
+    """Files under assets/ and demo/ are used by a page or kept off the site."""
+    # Published although no page uses them. Removing them is the owner's decision.
+    known_unused = {'assets/images/logo.png', 'assets/images/logo.svg', 'assets/images/og-image.svg'}
+    excluded = re.findall(r'^  - (\S+)\s*$', read('_config.yml'), re.M)
+    used = set()
+    for f in PAGES:
+        text = re.sub(r'<!--.*?-->', '', read(f), flags=re.S)
+        for ref in re.findall(r'(?:href|src|poster|content|data-qr)="([^"]+)"', text):
+            used.add(re.sub(r'^https://chronos-timekeeping\.com/', '', ref).split('?')[0])
+    files = [f for f in tracked if f.startswith(('assets/', 'demo/'))]
+    for f in files:
+        is_excluded = any(f == e or f.startswith(e + '/') for e in excluded)
+        if is_excluded and f in used:
+            problems.append('%s is used by a page but excluded in _config.yml' % f)
+        if not is_excluded and f not in used and f not in known_unused:
+            problems.append('%s is published but no page uses it' % f)
+    report('published files', len(files))
+
+
 check_logo()
 check_css_version()
 check_workflow_curl()
 check_workflow_coverage()
 check_deleted()
+check_published()
 
 print('problems: %d' % len(problems))
 for p in problems:

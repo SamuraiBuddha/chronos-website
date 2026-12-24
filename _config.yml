@@ -7,8 +7,8 @@
 #
 # Every path below was grepped against all tracked HTML/JS/CSS before being
 # excluded: no page links, loads or fetches any of them (only code comments
-# mention docs/STRIPE-SETUP.md and demo/HERO-STORYBOARD.md). The images under
-# demo/ (title-card.png etc.) are referenced by pages and are deliberately NOT
+# mention docs/STRIPE-SETUP.md and demo/HERO-STORYBOARD.md). demo/title-card.png
+# is the demo video fallback on index.html and is deliberately NOT
 # excluded. Dot-directories such as .github are never published by Jekyll.
 #
 # Explicit paths rather than globs, so the result does not depend on glob
@@ -21,6 +21,10 @@ exclude:
   - demo/record-demo.md
   - demo/voiceover-script.md
   - demo/chronos-driver.mjs
+  - demo/cta-card.png
+  - demo/cta-card.svg
+  - demo/title-card.svg
+  - assets/audio
   - ADVISORY.md
   - DELETED_FILES.md
   - README.md
