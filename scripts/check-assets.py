@@ -1,0 +1,56 @@
+"""Check page-weight and upkeep rules that check-links.py does not cover.
+
+Run from the repo root. Prints one line per rule with how many things it looked
+at, then every problem. Exit code 1 if there is a problem, or if a rule found
+nothing to look at (a rule that inspects nothing has not passed).
+"""
+import re
+import struct
+import subprocess
+import sys
+
+tracked = [f for f in subprocess.run(['git', 'ls-files'], capture_output=True, text=True, check=True)
+           .stdout.split('\n') if f]
+# build-legal.js holds the templates of the generated legal pages, so a bad tag
+# there comes back on the next build even when the pages themselves are right.
+PAGES = [f for f in tracked if f.endswith('.html')] + ['scripts/build-legal.js']
+
+problems = []
+
+
+def read(path):
+    with open(path, encoding='utf-8') as fh:
+        return fh.read()
+
+
+def report(rule, looked_at):
+    print('%s: %d checked' % (rule, looked_at))
+    if looked_at == 0:
+        problems.append('%s: nothing to check, the rule did not run' % rule)
+
+
+def check_logo():
+    """Pages use a resized logo, and each logo-N.png really is N x N."""
+    count = 0
+    for f in PAGES:
+        for n, line in enumerate(read(f).split('\n'), 1):
+            for name in re.findall(r'''(?:href|src)="assets/images/(logo[^"?]*\.png)''', line):
+                count += 1
+                size = re.fullmatch(r'logo-(\d+)\.png', name)
+                if not size:
+                    problems.append('%s:%d uses the full-size %s' % (f, n, name))
+                    continue
+                with open('assets/images/' + name, 'rb') as fh:
+                    head = fh.read(24)
+                want = int(size.group(1))
+                if head[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', head[16:24]) != (want, want):
+                    problems.append('%s is not a %dx%d PNG' % (name, want, want))
+    report('logo size', count)
+
+
+check_logo()
+
+print('problems: %d' % len(problems))
+for p in problems:
+    print('  ' + p)
+sys.exit(1 if problems else 0)

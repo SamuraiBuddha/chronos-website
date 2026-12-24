@@ -159,7 +159,7 @@ const NAV = `    <nav class="navbar">
         <div class="container">
             <div class="nav-brand">
                 <a href="index.html">
-                    <img src="assets/images/logo.png" alt="Chronos Timekeeping" class="nav-logo">
+                    <img src="assets/images/logo-240.png" alt="Chronos Timekeeping" class="nav-logo">
                     <span>Chronos</span>
                 </a>
             </div>
@@ -253,8 +253,8 @@ function page({ title, bodyHtml, slug }) {
     <meta name="twitter:title" content="${title} - Chronos Timekeeping">
     <meta name="twitter:description" content="${title} for Chronos Timekeeping automatic time tracking software.">
     <meta name="twitter:image" content="https://chronos-timekeeping.com/assets/images/og-image.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logo.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logo.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logo-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logo-180.png">
     <link rel="stylesheet" href="assets/css/styles.css">
 ${LEGAL_STYLE}
 </head>
