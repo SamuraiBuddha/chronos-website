@@ -1,0 +1,41 @@
+name: Site Checks
+
+# The checks to run before every commit, run again here. They need no secrets and
+# no installed packages: the runner's own Node and Python are enough.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # !cancelled(): one failed check must not hide the result of the others.
+      - name: Download buttons
+        if: ${{ !cancelled() }}
+        run: node scripts/test-downloads.js
+
+      - name: Scroll handler
+        if: ${{ !cancelled() }}
+        run: node scripts/test-scroll.js
+
+      - name: Local links
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check-links.py
+
+      - name: ASCII only
+        if: ${{ !cancelled() }}
+        run: python3 scripts/audit-ascii.py
+
+      - name: Page weight and upkeep rules
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check-assets.py

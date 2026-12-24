@@ -82,9 +82,23 @@ def check_workflow_curl():
     report('workflow curl', count)
 
 
+def check_workflow_coverage():
+    """Every check script is run by site-checks.yml."""
+    workflow = '.github/workflows/site-checks.yml'
+    runs = []
+    if workflow in tracked:
+        runs = re.findall(r'^\s*run: \S+ (scripts/\S+)\s*$', read(workflow), re.M)
+    checks = [f for f in tracked if re.fullmatch(r'scripts/(check|test|audit)-[^/]+', f)]
+    for f in checks:
+        if f not in runs:
+            problems.append('%s is not run by %s' % (f, workflow))
+    report('checks run by the workflow', len(checks))
+
+
 check_logo()
 check_css_version()
 check_workflow_curl()
+check_workflow_coverage()
 
 print('problems: %d' % len(problems))
 for p in problems:
