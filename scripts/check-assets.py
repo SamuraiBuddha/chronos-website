@@ -95,10 +95,27 @@ def check_workflow_coverage():
     report('checks run by the workflow', len(checks))
 
 
+def check_deleted():
+    """A path in DELETED_FILES.md is gone, and nothing else mentions it."""
+    ledger = 'DELETED_FILES.md'
+    paths = re.findall(r'^\| `([^`]+)` \|', read(ledger), re.M)
+    for p in paths:
+        if p in tracked:
+            problems.append('%s is listed in %s but still tracked' % (p, ledger))
+        found = subprocess.run(['git', 'grep', '-lF', '-e', p], capture_output=True, text=True)
+        if found.returncode not in (0, 1):  # 1 is "no match"
+            raise RuntimeError('git grep failed: ' + found.stderr)
+        for f in found.stdout.split('\n'):
+            if f and f != ledger:
+                problems.append('%s still mentions the deleted %s' % (f, p))
+    report('deleted files', len(paths))
+
+
 check_logo()
 check_css_version()
 check_workflow_curl()
 check_workflow_coverage()
+check_deleted()
 
 print('problems: %d' % len(problems))
 for p in problems:

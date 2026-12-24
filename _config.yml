@@ -21,6 +21,6 @@ exclude:
   - demo/record-demo.md
   - demo/voiceover-script.md
   - demo/chronos-driver.mjs
-  - demo/test-cdp.mjs
   - ADVISORY.md
+  - DELETED_FILES.md
   - README.md
