@@ -255,7 +255,7 @@ function page({ title, bodyHtml, slug }) {
     <meta name="twitter:image" content="https://chronos-timekeeping.com/assets/images/og-image.png">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logo-32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/images/logo-180.png">
-    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/styles.css?v=1">
 ${LEGAL_STYLE}
 </head>
 <body>

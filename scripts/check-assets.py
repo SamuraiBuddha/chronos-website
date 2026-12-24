@@ -48,7 +48,26 @@ def check_logo():
     report('logo size', count)
 
 
+def check_css_version():
+    """styles.css carries a ?v= everywhere, and it is the same one."""
+    count = 0
+    versions = {}
+    for f in PAGES:
+        for n, line in enumerate(read(f).split('\n'), 1):
+            for query in re.findall(r'href="assets/css/styles\.css([^"]*)"', line):
+                count += 1
+                version = re.fullmatch(r'\?v=(\d+)', query)
+                if not version:
+                    problems.append('%s:%d loads styles.css without a ?v= version' % (f, n))
+                    continue
+                versions.setdefault(version.group(1), []).append(f)
+    if len(versions) > 1:
+        problems.append('styles.css has different versions: %s' % versions)
+    report('styles.css version', count)
+
+
 check_logo()
+check_css_version()
 
 print('problems: %d' % len(problems))
 for p in problems:
