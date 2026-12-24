@@ -66,8 +66,25 @@ def check_css_version():
     report('styles.css version', count)
 
 
+def check_workflow_curl():
+    """A curl call in a workflow has a time limit and retries."""
+    count = 0
+    for f in tracked:
+        if not f.startswith('.github/workflows/'):
+            continue
+        for n, line in enumerate(read(f).split('\n'), 1):
+            if line.lstrip().startswith('#') or not re.search(r'\bcurl\s', line):
+                continue
+            count += 1
+            for flag in ('--max-time', '--retry'):
+                if not re.search(flag + r'\s+\d', line):
+                    problems.append('%s:%d curl has no %s' % (f, n, flag))
+    report('workflow curl', count)
+
+
 check_logo()
 check_css_version()
+check_workflow_curl()
 
 print('problems: %d' % len(problems))
 for p in problems:
