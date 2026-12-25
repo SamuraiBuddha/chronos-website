@@ -161,7 +161,8 @@ function markUnavailable(btn, platform) {
 // download: the store installs it, updates it, and (Mac, phones) bills for it. Linux
 // stays a download, billed through the Stripe links below. Set a link only when the
 // listing is LIVE; an empty link keeps the download (desktop) or hides the code (phone).
-// A phone link also needs its QR code: python scripts/make-store-qr.py <store> <url>.
+// A phone link also needs its QR code. Set the link here, then run:
+// python scripts/make-store-qr.py <store> <url>   (needs: pip install qrcode)
 var STORE_LINKS = {
     windows: 'https://apps.microsoft.com/detail/9PK7F07904NP', // live 2026-12-18
     macos: '',   // Mac App Store: in review

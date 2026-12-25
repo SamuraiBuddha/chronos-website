@@ -28,6 +28,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node scripts/test-scroll.js
 
+      - name: Phone QR generator
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test-make-store-qr.py
+
       - name: Local links
         if: ${{ !cancelled() }}
         run: python3 scripts/check-links.py
